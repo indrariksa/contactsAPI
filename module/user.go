@@ -56,7 +56,8 @@ func VerifyPassword(user model.User, providedPassword string) (bool, error) {
 func Login(username, password string, db *mongo.Database, col string) (loggedIn bool, token string, err error) {
 	user, err := GetUserByUsername(username, db, col)
 	if err != nil {
-		return false, "", err
+		// username tidak ditemukan -> dianggap kredensial salah (401), bukan error server
+		return false, "", nil
 	}
 
 	passwordMatched, err := VerifyPassword(user, password)
@@ -64,7 +65,7 @@ func Login(username, password string, db *mongo.Database, col string) (loggedIn 
 		return false, "", err
 	}
 	if !passwordMatched {
-		return false, "", fmt.Errorf("invalid password")
+		return false, "", nil
 	}
 
 	// JWT token
